@@ -58,7 +58,7 @@ Gmail API commands require the `https://www.googleapis.com/auth/gmail.modify` sc
 
 ## CLI Reference
 
-All commands output JSON to stdout, errors to stderr. Global flag: `--secrets-dir PATH` (default: `secrets/`).
+All commands output JSON to stdout, errors to stderr. Global flag: `--secrets-dir PATH` (default: `secrets/`). To add a second Google account, give it its own directory containing `credentials.json`; an optional `scopes.json` (a JSON list) limits what that account is asked to grant. Pass a separate `--mail-data-dir` too, so the two mail caches stay apart.
 
 ### Document Commands
 
