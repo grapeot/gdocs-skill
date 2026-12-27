@@ -69,6 +69,24 @@ def test_get_credentials_fresh_oauth_flow(tmp_path):
     assert json.loads(saved) == {"token": "abc"}
 
 
+def test_scopes_file_narrows_second_account(tmp_path):
+    scope = "https://www.googleapis.com/auth/gmail.modify"
+    (tmp_path / "credentials.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "scopes.json").write_text(json.dumps([scope]), encoding="utf-8")
+    (tmp_path / "token.json").write_text(json.dumps({"scopes": [scope]}), encoding="utf-8")
+    creds = MagicMock(valid=True)
+    with patch("gdocs.auth.Credentials.from_authorized_user_file", return_value=creds) as load:
+        assert get_credentials(tmp_path) is creds
+    assert load.call_args.args[1] == [scope]
+
+
+def test_scopes_file_must_be_a_list(tmp_path):
+    (tmp_path / "credentials.json").write_text("{}", encoding="utf-8")
+    (tmp_path / "scopes.json").write_text("{}", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="scopes"):
+        get_credentials(tmp_path)
+
+
 def test_get_credentials_missing_credentials_file(tmp_path):
     with pytest.raises(FileNotFoundError):
         get_credentials(tmp_path)

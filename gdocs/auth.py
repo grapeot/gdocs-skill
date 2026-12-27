@@ -21,6 +21,17 @@ SCOPES = [
 ]
 
 
+def _base_scopes(secrets_dir: Path) -> list[str]:
+    """Scopes for this secrets directory; an optional scopes.json narrows them for a second account."""
+    path = secrets_dir / "scopes.json"
+    if not path.exists():
+        return SCOPES
+    scopes = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(scopes, list) or not scopes or not all(isinstance(item, str) for item in scopes):
+        raise RuntimeError(f"Expected a non-empty JSON list of scopes: {path}")
+    return scopes
+
+
 def _write_private_token(token_path: Path, token_json: str) -> None:
     token_path.parent.mkdir(parents=True, exist_ok=True)
     token_path.parent.chmod(0o700)
@@ -62,7 +73,7 @@ def get_credentials(
     """
     token_path = secrets_dir / "token.json"
     credentials_path = secrets_dir / "credentials.json"
-    required_scopes = list(dict.fromkeys(SCOPES + (extra_scopes or [])))
+    required_scopes = list(dict.fromkeys(_base_scopes(secrets_dir) + (extra_scopes or [])))
 
     if secrets_dir.exists():
         secrets_dir.chmod(0o700)

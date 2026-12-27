@@ -58,7 +58,7 @@ Gmail API commands require the `https://www.googleapis.com/auth/gmail.modify` sc
 
 ## CLI Reference
 
-All commands output JSON to stdout, errors to stderr. Global flag: `--secrets-dir PATH` (default: `secrets/`).
+All commands output JSON to stdout, errors to stderr. Global flag: `--secrets-dir PATH` (default: `secrets/`). To add a second Google account, give it its own directory containing `credentials.json`; an optional `scopes.json` (a JSON list) replaces the default scopes requested for that account. Commands that need a further scope, such as Drive or Slides, still ask for it, and an existing broader token stays accepted. Pass a separate `--mail-data-dir` too, so the two mail caches stay apart.
 
 ### Document Commands
 
@@ -423,7 +423,7 @@ Decision tree by HTTP status:
 
 - **429 or 5xx** — Transient. The tool auto-retries 4 times with exponential backoff. If it still fails, retry the whole command after waiting. Do not fall back to manual `create` + `tab replace` chains.
 - **400** — Bad request. Read the `response` field for the specific API error.
-- **401 or 403** — Authentication problem. Delete `secrets/token.json` and re-run. For 403, also verify the user's email is in the OAuth consent screen Test users list.
+- **401 or 403** — Authentication problem. Delete `secrets/token.json` and re-run. For 403, also verify the user's email is in the OAuth consent screen Test users list. If that secrets directory has a `scopes.json`, check that it includes the scope the command needs.
 - **404** — Document not found or no permission.
 
 If the whole tab was inserted as plain text, re-convert it in the existing doc: `python -m gdocs tab replace DOC_ID TAB_ID file.md --format markdown`. Use `tab list DOC_ID` to obtain the actual tab ID, and reconcile any edits made in Docs before replacing its content. Do not create a new document. This does **not** fix literal Markdown inside table cells; those use the same limited converter on every run.
